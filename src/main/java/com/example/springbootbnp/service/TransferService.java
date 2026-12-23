@@ -6,6 +6,10 @@ import com.example.springbootbnp.entity.Transfer;
 import com.example.springbootbnp.repository.AccountRepository;
 import com.example.springbootbnp.repository.TransferRepository;
 import com.example.springbootbnp.request.TransferRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -71,5 +75,17 @@ public class TransferService {
         transfer.setLocalDateTime(LocalDateTime.now());
 
         return transferRepository.save(transfer);
+    }
+
+    public Page<Transfer> fetchTransfers(int page,int size){
+
+        Pageable pageable= PageRequest
+                .of(
+                        page,
+                        size,
+                        Sort.by("id").ascending()
+                );
+
+        return transferRepository.findAll(pageable);
     }
 }
