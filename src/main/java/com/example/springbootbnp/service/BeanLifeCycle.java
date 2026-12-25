@@ -32,4 +32,8 @@ public class BeanLifeCycle implements InitializingBean, DisposableBean {
     public void destroy() {
         log.info("DisposableBean destroy called");
     }
+
+    public void executeAroundAOP(){
+        log.info("This method is called from Bean life cycle");
+    }
 }
