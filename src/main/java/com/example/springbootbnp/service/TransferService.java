@@ -6,10 +6,13 @@ import com.example.springbootbnp.entity.Transfer;
 import com.example.springbootbnp.repository.AccountRepository;
 import com.example.springbootbnp.repository.TransferRepository;
 import com.example.springbootbnp.request.TransferRequest;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,6 +30,17 @@ public class TransferService {
     }
 
 
+
+    @Retryable(
+            includes = TransientDataAccessException.class,
+            maxRetries = 2,
+            delay = 1000,
+            multiplier = 2
+    )
+    @CircuitBreaker(
+            name = "transferService",
+            fallbackMethod = "transferFallback"
+    )
     public Transfer transfer(TransferRequest request,String idempotencyKey){
 
         Optional<Transfer>existing=
@@ -75,6 +89,10 @@ public class TransferService {
         transfer.setLocalDateTime(LocalDateTime.now());
 
         return transferRepository.save(transfer);
+    }
+
+    public String transferFallback(Exception ex){
+        return "transfer service is temporarily down";
     }
 
     public Page<Transfer> fetchTransfers(int page,int size){
